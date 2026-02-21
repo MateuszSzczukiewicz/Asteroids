@@ -1,25 +1,36 @@
-import pygame
+from __future__ import annotations
+
 import sys
+from typing import cast
+
+import pygame
+from pygame.sprite import Group, Sprite
 
 from asteroidfield import AsteroidField
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT
+from circleshape import CircleShape
+from constants import SCREEN_HEIGHT, SCREEN_WIDTH
 from player import Player
 
 
-def main():
+def main() -> None:
+    print("Starting Asteroids")
+    print(f"Screen width: {SCREEN_WIDTH}")
+    print(f"Screen height: {SCREEN_HEIGHT}")
+
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    pygame.display.set_caption("Asteroids")
     clock = pygame.time.Clock()
-    dt = 0
-    x = SCREEN_WIDTH / 2.0
-    y = SCREEN_HEIGHT / 2
+    dt: float = 0.0
 
-    updatable = pygame.sprite.Group()
-    drawable = pygame.sprite.Group()
-    asteroids = pygame.sprite.Group()
-    bullets = pygame.sprite.Group()
+    updatable: Group[Sprite] = Group()
+    drawable: Group[Sprite] = Group()
+    asteroids: Group[Sprite] = Group()
+    bullets: Group[Sprite] = Group()
 
-    player = Player(x, y, drawable, updatable, bullets)
+    player = Player(
+        SCREEN_WIDTH / 2.0, SCREEN_HEIGHT / 2.0, drawable, updatable, bullets
+    )
     AsteroidField(asteroids, drawable, updatable)
 
     while True:
@@ -29,24 +40,25 @@ def main():
 
         screen.fill((0, 0, 0))
 
-        for d in drawable:
-            d.draw(screen)
+        for sprite in drawable:
+            cast(CircleShape, sprite).draw(screen)
 
         updatable.update(dt)
-        player.timer -= dt
 
-        for a in asteroids:
-            for b in bullets:
-                if a.check_collision(b):
-                    a.split()
-                    b.kill()
+        for asteroid_sprite in asteroids:
+            asteroid = cast(CircleShape, asteroid_sprite)
+            for bullet_sprite in bullets:
+                bullet = cast(CircleShape, bullet_sprite)
+                if asteroid.check_collision(bullet):
+                    asteroid.split()
+                    bullet_sprite.kill()
 
-            if a.check_collision(player):
+            if asteroid.check_collision(player):
                 print("Game Over")
-
                 sys.exit()
+
         pygame.display.flip()
-        dt = clock.tick(60) / 1000
+        dt = clock.tick(60) / 1000.0
 
 
 if __name__ == "__main__":
