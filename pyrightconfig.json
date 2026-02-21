@@ -1,9 +1,0 @@
-{
-  "reportUnusedFunction": "warning",
-  "reportMissingImports": true,
-  "reportMissingTypeStubs": true,
-  "reportUntypedFunctionDecorator": true,
-  "reportUntypedClassDecorator": true,
-  "reportUntypedCalls": true,
-  "reportUntypedDefs": true
-}
